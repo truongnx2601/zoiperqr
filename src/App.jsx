@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState , useRef} from "react";
 import { QRCodeCanvas } from "qrcode.react";
 
 function App() {
@@ -6,6 +6,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [server, setServer] = useState("");
   const [transport, setTransport] = useState("TCP");
+  const imgRef = useRef(null);
 
   const providerId = '6436869d37b7002bb75dbbb9ba7f6bec'
   const transportCode =
@@ -22,6 +23,19 @@ const qrContent =
   `&p=${encodeURIComponent(password)}` +
   `&h=${encodeURIComponent(server)}` +
   `&tr=${transportCode}`;
+
+
+const downloadQr = () => {
+  const a = document.createElement("a");
+
+  a.href = imgRef.current.src;
+
+  a.download = `VNVC-${sipId}.png`;
+
+  a.target = "_blank";
+
+  a.click();
+};
 
   return (
     <div style={{ maxWidth: 600, margin: "20px auto" }}>
@@ -71,6 +85,7 @@ const qrContent =
       {sipId && password && server && (
         <>
           <img
+            ref={imgRef}
             src={qrContent}
             alt="Zoiper QR"
             style={{
@@ -78,6 +93,12 @@ const qrContent =
               height: 400
             }}
           />
+
+          <div style={{ marginTop: 20 }}>
+            <button onClick={downloadQr}>
+              Save QR Code
+            </button>
+          </div>
         </>
       )}
     </div>
