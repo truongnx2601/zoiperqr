@@ -5,7 +5,7 @@ export default function App() {
   const [sipId, setSipId] = useState("");
   const [password, setPassword] = useState("");
   const [server, setServer] = useState("");
-  const [transport, setTransport] = useState("udp");
+  const [transport, setTransport] = useState("0");
   const [qrUrl, setQrUrl] = useState("");
 
   const qrRef = useRef(null);
@@ -36,7 +36,7 @@ export default function App() {
 
     const a = document.createElement("a");
     a.href = url;
-    a.download = "sip-qrcode.png";
+    a.download = `VNVC-${sipId}.png`;
     a.click();
   }
 
