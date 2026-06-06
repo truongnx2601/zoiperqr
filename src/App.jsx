@@ -1,108 +1,86 @@
-import { useState , useRef} from "react";
+import { useRef, useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 
-function App() {
+export default function App() {
   const [sipId, setSipId] = useState("");
   const [password, setPassword] = useState("");
   const [server, setServer] = useState("");
-  const [transport, setTransport] = useState("TCP");
-  const imgRef = useRef(null);
+  const [transport, setTransport] = useState("udp");
+  const [qrUrl, setQrUrl] = useState("");
 
-  const providerId = '6436869d37b7002bb75dbbb9ba7f6bec'
-  const transportCode =
-  transport === "UDP"
-    ? "0"
-    : transport === "TCP"
-    ? "1"
-    : "2";
+  const qrRef = useRef(null);
 
-const qrContent =
-  `https://oem.zoiper.com/qr.php?provider_id=${providerId}` +
-  `&u=${encodeURIComponent(sipId)}` +
-  `&a=${encodeURIComponent(sipId)}` +
-  `&p=${encodeURIComponent(password)}` +
-  `&h=${encodeURIComponent(server)}` +
-  `&tr=${transportCode}`;
+  async function createSip() {
+    const res = await fetch("https://zoiper-be.onrender.com/api/sip/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sipId,
+        password,
+        server,
+        transport
+      })
+    });
 
+    const data = await res.json();
+    setQrUrl(data.qrUrl);
+  }
 
-const downloadQr = () => {
-  const a = document.createElement("a");
+  function downloadQR() {
+    const canvas = qrRef.current.querySelector("canvas");
+    const url = canvas.toDataURL("image/png");
 
-  a.href = imgRef.current.src;
-
-  a.download = `VNVC-${sipId}.png`;
-
-  a.target = "_blank";
-
-  a.click();
-};
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "sip-qrcode.png";
+    a.click();
+  }
 
   return (
-    <div style={{ maxWidth: 600, margin: "20px auto" }}>
-      <h1>Zoiper QR Generator</h1>
+    <div>
+      <div style={{ padding: 20 }}>
+        <input placeholder="SIP ID" onChange={e => setSipId(e.target.value)} />
+        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+        <input placeholder="Server" onChange={e => setServer(e.target.value)} />
 
-      <div>
-        <label>SIP ID</label>
-        <input
-          value={sipId}
-          onChange={(e) => setSipId(e.target.value)}
-          style={{ width: "100%", marginBottom: 10 }}
-        />
-      </div>
-
-      <div>
-        <label>Password</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={{ width: "100%", marginBottom: 10 }}
-        />
-      </div>
-
-      <div>
-        <label>Server</label>
-        <input
-          value={server}
-          onChange={(e) => setServer(e.target.value)}
-          style={{ width: "100%", marginBottom: 10 }}
-        />
-      </div>
-
-      <div>
-        <label>Transport</label>
-        <select
-          value={transport}
-          onChange={(e) => setTransport(e.target.value)}
-          style={{ width: "100%", marginBottom: 20 }}
-        >
-          <option>TCP</option>
-          <option>UDP</option>
-          <option>TLS</option>
+        <select onChange={(e) => setTransport(e.target.value)} value={transport}>
+          <option value="0">UDP</option>
+          <option value="1">TCP</option>
+          <option value="2">TLS</option>
         </select>
+      
+        <button onClick={createSip}>Create QR</button>
       </div>
-
-      {sipId && password && server && (
-        <>
-          <img
-            ref={imgRef}
-            src={qrContent}
-            alt="Zoiper QR"
+      <div>
+        {qrUrl && (
+          <div
+            ref={qrRef}
             style={{
-              width: 400,
-              height: 400
+              marginTop: 20,
+              padding: 20,
+              background: "#f5f5f5",
+              borderRadius: 12,
+              display: "inline-block",
+              textAlign: "center"
             }}
-          />
+          >
+            <QRCodeCanvas
+              value={qrUrl}
+              size={300}
+              includeMargin={true}
+              bgColor="#ffffff"
+              fgColor="#000000"
+              level="H"
+            />
 
-          <div style={{ marginTop: 20 }}>
-            <button onClick={downloadQr}>
-              Save QR Code
-            </button>
+            <div style={{ marginTop: 10 }}>
+              <button onClick={downloadQR}>
+                Download QR
+              </button>
+            </div>
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 }
-
-export default App;
