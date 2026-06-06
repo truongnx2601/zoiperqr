@@ -11,6 +11,10 @@ export default function App() {
   const qrRef = useRef(null);
 
   async function createSip() {
+    if (!sipId || !password || !server) {
+      alert("Vui lòng nhập đầy đủ thông tin");
+      return;
+    }
     const res = await fetch("https://zoiper-be.onrender.com/api/sip/create", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -39,9 +43,9 @@ export default function App() {
   return (
     <div>
       <div style={{ padding: 20 }}>
-        <input placeholder="SIP ID" onChange={e => setSipId(e.target.value)} />
-        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
-        <input placeholder="Server" onChange={e => setServer(e.target.value)} />
+        <input placeholder="SIP ID" onChange={e => setSipId(e.target.value)} required/>
+        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} required/>
+        <input placeholder="Server" onChange={e => setServer(e.target.value)} required/>
 
         <select onChange={(e) => setTransport(e.target.value)} value={transport}>
           <option value="0">UDP</option>
